@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>询盘回复 · 智能工作台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f7f9fc;
+            font-family: system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Helvetica Neue', Helvetica, 'Noto Sans', sans-serif;
+            padding: 2rem 1.5rem;
+            color: #2c3e42;
+            line-height: 1.45;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 2rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e9f0;
+            padding-bottom: 1rem;
+        }
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 500;
+            color: #1f4f5c;
+            letter-spacing: -0.3px;
+            margin-bottom: 0.25rem;
+        }
+        .header .sub {
+            color: #6c8b9b;
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02), 0 1px 2px rgba(0, 0, 0, 0.03);
+            padding: 1.6rem;
+            border: 1px solid #eef2f8;
+        }
+
+        .inquiry-card {
+            margin-bottom: 2rem;
+        }
+        .form-group {
+            margin-bottom: 1.4rem;
+        }
+        label {
+            font-weight: 500;
+            display: block;
+            margin-bottom: 0.6rem;
+            color: #2c5a66;
+            font-size: 0.95rem;
+        }
+        select, textarea {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 20px;
+            border: 1px solid #dde5ed;
+            background: #ffffff;
+            font-size: 0.95rem;
+            font-family: inherit;
+            color: #1f3e46;
+        }
+        select:focus, textarea:focus {
+            outline: none;
+            border-color: #83b5c2;
+            box-shadow: 0 0 0 3px rgba(99, 164, 179, 0.15);
+        }
+        textarea {
+            resize: vertical;
+            min-height: 140px;
+            line-height: 1.5;
+        }
+        .btn-primary {
+            background: #e1ecef;
+            color: #1e5b68;
+            border: 1px solid #cbdde3;
+            padding: 0.7rem 1.6rem;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .btn-primary:hover {
+            background: #cde2e8;
+            border-color: #aecbd5;
+            transform: translateY(-1px);
+        }
+
+        /* 文件上传区域 */
+        .file-upload-area {
+            background: #fafefd;
+            border-radius: 20px;
+            border: 1px dashed #bdd7df;
+            padding: 1rem;
+            margin-top: 0.5rem;
+        }
+        .file-list {
+            margin-top: 0.8rem;
+        }
+        .file-item {
+            display: inline-flex;
+            align-items: center;
+            background: #eef4f7;
+            border-radius: 40px;
+            padding: 0.3rem 0.8rem;
+            margin: 0.2rem 0.4rem 0.2rem 0;
+            font-size: 0.75rem;
+            color: #1e5b68;
+        }
+        .file-item button {
+            background: none;
+            border: none;
+            margin-left: 6px;
+            cursor: pointer;
+            color: #9b7b5c;
+            font-size: 1rem;
+            line-height: 1;
+        }
+        .upload-btn {
+            background: #e9f2f5;
+            border: 1px solid #cde2e8;
+            border-radius: 30px;
+            padding: 0.4rem 1rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.8rem;
+            margin-top: 0.25rem;
+        }
+
+        .section-title {
+            font-size: 1.35rem;
+            font-weight: 520;
+            margin-bottom: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #225f6b;
+            border-left: 4px solid #a8cfd9;
+            padding-left: 0.85rem;
+        }
+        .intent-badge {
+            display: inline-block;
+            padding: 0.2rem 0.9rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            margin-left: 0.6rem;
+            background: #eef4f7;
+            color: #2a6e7c;
+        }
+        .score-section {
+            background: #fafefd;
+            border-radius: 24px;
+            padding: 1rem;
+            margin-bottom: 1.2rem;
+            border: 1px solid #e7f0f3;
+        }
+        .score-bar {
+            background: #e2eaef;
+            border-radius: 20px;
+            height: 8px;
+            width: 100%;
+            overflow: hidden;
+            margin: 8px 0 10px;
+        }
+        .score-fill {
+            background: #6ab0bd;
+            width: 0%;
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.4s ease;
+        }
+        .insight-text {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #2c5a66;
+            margin: 0.8rem 0;
+        }
+        .key-points {
+            background: #fefcf5;
+            padding: 0.9rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin: 0.8rem 0;
+            border-left: 3px solid #d6bc8a;
+            color: #4a5a5e;
+        }
+        .reply-item {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 1rem;
+            margin-bottom: 1.2rem;
+            border: 1px solid #e9f0f2;
+            position: relative;
+        }
+        .reply-content {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            background: #fbfefe;
+            padding: 0.9rem;
+            border-radius: 20px;
+            margin-bottom: 0.9rem;
+            border: 1px solid #e5edf0;
+            color: #2b4e58;
+        }
+        .reply-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .copy-btn, .attach-btn {
+            background: #f0f6f8;
+            border: 1px solid #d6e3e8;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+            color: #236c7a;
+        }
+        .copy-btn:hover, .attach-btn:hover {
+            background: #e3eff3;
+            border-color: #bbd3db;
+        }
+        .follow-text {
+            background: #fafefb;
+            border-radius: 24px;
+            padding: 1rem;
+            margin-top: 0.5rem;
+            line-height: 1.5;
+            font-size: 0.9rem;
+            border-left: 3px solid #7fb7c3;
+        }
+        .advice-list {
+            list-style: none;
+            margin-top: 0.8rem;
+        }
+        .advice-list li {
+            margin-bottom: 0.7rem;
+            display: flex;
+            gap: 10px;
+            align-items: baseline;
+            font-size: 0.88rem;
+            color: #2d5f6b;
+        }
+        .badge {
+            background: #e9f2f5;
+            border-radius: 40px;
+            padding: 0.15rem 0.7rem;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #2a707e;
+        }
+        .toast-msg {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: #2a5f6b;
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            z-index: 1000;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+            transition: opacity 0.2s;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .footer-note {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.75rem;
+            color: #8ea6b0;
+        }
+        @media (max-width: 900px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            body { padding: 1rem; }
+            .section-title { font-size: 1.25rem; }
+        }
+        .empty-placeholder {
+            color: #9fb7c0;
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>询盘回复</h1>
+        <div class="sub">智能分析+推荐回复+跟进策略 · 可上传附件，回复中智能引用文件</div>
+    </div>
+
+    <div class="card inquiry-card">
+        <div class="form-group">
+            <label>📌 询盘来源</label>
+            <select id="inquirySource">
+                <option value="B2B平台(阿里国际站)">🌐 B2B平台 (阿里国际站)</option>
+                <option value="社交媒体(LinkedIn)">💼 社交媒体 (LinkedIn)</option>
+                <option value="官网联系表单">🏢 官网联系表单</option>
+                <option value="展会名片">🎫 展会名片/线下活动</option>
+                <option value="邮件营销">📧 邮件营销/Newsletter</option>
+                <option value="推荐/老客户">🤝 老客户推荐</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>📋 客户询盘原文</label>
+            <textarea id="inquiryText" placeholder="将邮件、聊天记录或询盘内容粘贴在这里…&#10;例如：&#10;Hi, I'm interested in your LED display screens. Could you send me specifications and MOQ? Also we need 5000 units for a project, please advise lead time and factory capacity."></textarea>
+        </div>
+        <div class="form-group">
+            <label>📎 上传附件（公司介绍/报价目录/产品目录等）</label>
+            <div class="file-upload-area">
+                <input type="file" id="fileInput" multiple accept=".pdf,.ppt,.pptx,.doc,.docx,.txt,.xls,.xlsx" style="display:none">
+                <button class="upload-btn" id="uploadBtn">📂 选择文件</button>
+                <div id="fileList" class="file-list"></div>
+                <div class="soft-meta" style="font-size:0.7rem; margin-top:8px; color:#7f9aa5;">支持 PDF、PPT、Word、Excel、TXT，AI 会参考文件名优化回复</div>
+            </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end;">
+            <button class="btn-primary" id="analyzeBtn">✨ 智能分析</button>
+        </div>
+    </div>
+
+    <div class="results-grid">
+        <div class="card">
+            <div class="section-title">
+                🔍 询盘分析
+                <span class="intent-badge" id="intentBadge">待分析</span>
+            </div>
+            <div id="analysisContent"><div class="empty-placeholder">点击「智能分析」生成深度洞察</div></div>
+        </div>
+        <div class="card">
+            <div class="section-title">
+                💬 询盘回复推荐
+                <span class="intent-badge">3种风格 · 可复制/带附件</span>
+            </div>
+            <div id="repliesList"><div class="empty-placeholder">分析后将智能生成回复模板</div></div>
+        </div>
+        <div class="card">
+            <div class="section-title">
+                🚀 跟进建议
+                <span class="intent-badge">专业策略</span>
+            </div>
+            <div id="followUpContent"><div class="empty-placeholder">根据意向评分，提供高效跟进方案</div></div>
+        </div>
+    </div>
+    <div class="footer-note">
+        ⚡ 高意向信号：产品规格/打样需求/产能交期/公司实力 | 大批量纯询价自动降权<br>
+        📎 上传附件后，AI 回复中将自动添加附件提示，点击「附带文件」按钮可复制含附件说明的完整回复。
+    </div>
+</div>
+<div id="toastMsg" class="toast-msg">📋 已复制到剪贴板</div>
+
+<script>
+    // ---------- 文件管理 ----------
+    let uploadedFiles = []; // 存储 { name, file }
+    const fileInput = document.getElementById('fileInput');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const fileListDiv = document.getElementById('fileList');
+
+    function updateFileListUI() {
+        if (!fileListDiv) return;
+        fileListDiv.innerHTML = '';
+        uploadedFiles.forEach((f, idx) => {
+            const div = document.createElement('div');
+            div.className = 'file-item';
+            div.innerHTML = `📄 ${escapeHtml(f.name)} <button data-idx="${idx}" class="remove-file">✕</button>`;
+            fileListDiv.appendChild(div);
+        });
+        // 绑定删除事件
+        document.querySelectorAll('.remove-file').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(btn.getAttribute('data-idx'), 10);
+                uploadedFiles.splice(idx, 1);
+                updateFileListUI();
+                // 文件变化后可以重新分析（可选，这里不自动，用户可重新点击分析）
+                showToast('附件已移除，可重新点击分析更新回复');
+            });
+        });
+    }
+
+    uploadBtn.addEventListener('click', () => {
+        fileInput.click();
+    });
+    fileInput.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files);
+        files.forEach(file => {
+            // 避免重复添加相同名称
+            if (!uploadedFiles.some(f => f.name === file.name)) {
+                uploadedFiles.push({ name: file.name, file: file });
+            }
+        });
+        updateFileListUI();
+        fileInput.value = ''; // 清空，允许重复上传同文件
+        showToast(`已添加 ${files.length} 个文件`);
+    });
+
+    function getAttachedFileNames() {
+        return uploadedFiles.map(f => f.name);
+    }
+
+    // 根据文件名生成附件引用语句
+    function getAttachmentReference() {
+        if (uploadedFiles.length === 0) return '';
+        const names = uploadedFiles.map(f => f.name).join('、');
+        return `\n\n附件：${names}，请查收。`;
+    }
+
+    // ---------- 智能分析引擎 (保留所有高质量规则，新增附件引用) ----------
+    function analyzeHighQualitySignals(text) {
+        const lower = text.toLowerCase();
+        const signals = {
+            productSpec: false, sampleRequest: false, capacityDelivery: false,
+            bulkInquiryOnly: false, quantityLarge: false, quantityValue: 0
+        };
+        const specKeywords = ['specification', 'specs', 'technical data', 'detail', 'size', 'dimension', 'model', 'variant', 'parameter', 'datasheet', 'data sheet'];
+        signals.productSpec = specKeywords.some(kw => lower.includes(kw));
+        const sampleKeywords = ['sample', 'prototype', 'trial order', 'test order', 'free sample'];
+        signals.sampleRequest = sampleKeywords.some(kw => lower.includes(kw));
+        const capacityDeliveryKeywords = ['capacity', 'production capacity', 'lead time', 'delivery time', 'delivery date', 'factory', 'manufacturer', 'company profile', 'quality control', 'certificate', 'experience', 'team', 'moq', 'minimum order'];
+        signals.capacityDelivery = capacityDeliveryKeywords.some(kw => lower.includes(kw));
+        const quantityMatch = text.match(/(\d+)\s*(units|pcs|pieces|sets|set|pcs|pairs|dozen)/i);
+        if (quantityMatch) {
+            const qty = parseInt(quantityMatch[1], 10);
+            signals.quantityLarge = qty >= 1000;
+            signals.quantityValue = qty;
+            if (signals.quantityLarge && !signals.productSpec && !signals.sampleRequest && !signals.capacityDelivery) {
+                signals.bulkInquiryOnly = true;
+            }
+        }
+        return signals;
+    }
+
+    function aigcAnalyzeInquiry(text, source) {
+        if (!text || text.trim() === "") return null;
+        const lowerText = text.toLowerCase();
+        const signals = analyzeHighQualitySignals(text);
+        let intentScore = 20;
+        const hotWords = {
+            urgent: 12, "urgent":12, "need immediately":15, "asap":12,
+            price: 6, quotation:8, quote:6, "price list":7,
+            moq: 8, "minimum order":7, order: 10, purchase:8, buy:6,
+            catalog:5, brochure:4, certificate:7, "quality":6,
+            cooperation:8, "long term":9, distributor:7, wholesale:7
+        };
+        let keywordBonus = 0;
+        for (const [word, points] of Object.entries(hotWords)) {
+            if (lowerText.includes(word)) keywordBonus += points;
+        }
+        const lengthBonus = Math.min(18, Math.floor(text.length / 45));
+        keywordBonus = Math.min(keywordBonus, 38);
+        intentScore += keywordBonus + lengthBonus;
+        const sourceMap = { "展会名片":12, "老客户推荐":15, "社交媒体(LinkedIn)":8, "B2B平台(阿里国际站)":10, "官网联系表单":9, "邮件营销":5 };
+        let sourceBonus = sourceMap[source] || 6;
+        intentScore += sourceBonus;
+        if (text.includes("?") || text.includes("？")) intentScore += 5;
+        if (signals.productSpec) intentScore += 8;
+        if (signals.sampleRequest) intentScore += 12;
+        if (signals.capacityDelivery) intentScore += 10;
+        if (signals.productSpec && signals.capacityDelivery) intentScore += 2;
+        if (signals.bulkInquiryOnly) intentScore -= 12;
+        else if (signals.quantityLarge && (signals.productSpec || signals.sampleRequest || signals.capacityDelivery)) intentScore += 3;
+        if (/\d+/.test(text)) intentScore += 2;
+        intentScore = Math.min(100, Math.max(0, intentScore));
+        
+        let intentLevel = "";
+        if (intentScore >= 70) intentLevel = "🔥 高意向客户 (优质商机)";
+        else if (intentScore >= 45) intentLevel = "⚡ 中意向客户 (值得培育)";
+        else intentLevel = "🌱 低意向客户 (快速过滤)";
+        
+        let keyNeeds = [];
+        if (signals.productSpec) keyNeeds.push("📐 询问产品规格 → 高意向信号");
+        if (signals.sampleRequest) keyNeeds.push("🧪 打样需求 → 高意向信号");
+        if (signals.capacityDelivery) keyNeeds.push("🏭 询问产能/交期/公司实力 → 高潜力信号");
+        if (signals.quantityLarge && !signals.bulkInquiryOnly) keyNeeds.push(`📦 大批量需求 (${signals.quantityValue}+ units) 且伴随深度问题 → 真实大单潜力`);
+        if (signals.bulkInquiryOnly) keyNeeds.push(`⚠️ 大批量询价 (${signals.quantityValue}+ units) 但无规格/打样/交期等细节 → 套价嫌疑，谨慎投入`);
+        if (lowerText.includes("price") || lowerText.includes("quotation") || lowerText.includes("cost")) keyNeeds.push("💰 价格/报价需求");
+        if (lowerText.includes("catalog") || lowerText.includes("brochure")) keyNeeds.push("📚 产品目录需求");
+        if (/(\d+)\s*(units|pcs|pieces|set)/.test(text) && !signals.quantityLarge) keyNeeds.push("🔢 具体数量提及");
+        if (lowerText.includes("urgent") || lowerText.includes("asap")) keyNeeds.push("⏰ 紧急需求，快速响应");
+        if (keyNeeds.length === 0) keyNeeds.push("📝 常规询价/初步了解");
+        
+        let potentialValue = "";
+        if (intentScore >= 70) potentialValue = "💰 高价值潜力，建议优先配置资源深度跟进";
+        else if (intentScore >= 45) potentialValue = "📈 中等潜力，可标准化跟进，挖掘深层需求";
+        else potentialValue = "⏳ 价值较低，使用基础模板回复，避免过度投入";
+        const summary = `意向评分: ${intentScore}/100 · ${intentLevel}。来源「${source}」辅助评估。${intentScore>=70 ? '客户意向非常积极，优质线索。' : (intentScore>=45 ? '客户表现出基础兴趣，需进一步引导。' : '意向偏弱，建议标准化处理，不耗费核心精力。')}`;
+        
+        let productMatch = "";
+        const productKeywords = ["led", "display", "machine", "tool", "furniture", "light", "solar", "battery", "packaging", "textile", "auto", "part", "chemical"];
+        for (let kw of productKeywords) {
+            if (lowerText.includes(kw)) { productMatch = kw.toUpperCase(); break; }
+        }
+        if (!productMatch && text.length > 0) productMatch = "相关产品";
+        else if (!productMatch) productMatch = "产品";
+        
+        let quantityMatch = "";
+        const qtyRegex = /(\d+)\s*(units|pcs|pieces|sets|set|pcs)/i;
+        const qtyRes = text.match(qtyRegex);
+        if (qtyRes) quantityMatch = qtyRes[1] + " " + qtyRes[2];
+        
+        // 获取附件文件名列表，用于生成智能引用
+        const fileNames = getAttachedFileNames();
+        const attachRef = fileNames.length ? `\n\n附件中提供了${fileNames.join('、')}，供您参考。` : '';
+        
+        // 生成回复（基础版），然后附加附件引用
+        let reply1 = `Dear Customer,\n\nThank you for your interest in our ${productMatch}. `;
+        if (keyNeeds.some(k => k.includes("规格"))) reply1 += `We are happy to provide detailed specifications and datasheet. `;
+        if (keyNeeds.some(k => k.includes("打样"))) reply1 += `We support sample orders; sample cost can be arranged. `;
+        if (keyNeeds.some(k => k.includes("产能/交期"))) reply1 += `Our current lead time is flexible and factory capacity can meet bulk requirements. `;
+        if (!signals.bulkInquiryOnly && quantityMatch) reply1 += `Regarding the quantity of ${quantityMatch}, we can offer tiered pricing. `;
+        else if (signals.bulkInquiryOnly) reply1 += `For your bulk inquiry, we suggest confirming specifications first to provide accurate quotation. `;
+        reply1 += `Feel free to let me know if you need any further assistance.\n\nBest regards,\nSales Team`;
+        
+        let reply2 = `Hi there,\n\nThanks for reaching out! We specialize in high-quality ${productMatch} with global certifications. `;
+        if (signals.productSpec) reply2 += `Attached please find our detailed specification sheet. `;
+        if (signals.sampleRequest) reply2 += `We can arrange samples for your evaluation. `;
+        if (signals.capacityDelivery) reply2 += `Our factory has strong production capacity and typical lead time is 15-25 days. `;
+        if (signals.bulkInquiryOnly) reply2 += `To better assist your large-volume inquiry, could you share the target specifications and application? That helps us quote accurately. `;
+        else reply2 += `Could you please share more about your target market and application? We'd love to tailor the best solution. `;
+        reply2 += `Looking forward to cooperating!\n\nBest,\nSenior Account Manager`;
+        
+        let reply3 = `Hello,\n\nThanks for your inquiry about ${productMatch}. We have a wide range of options to meet your requirements. `;
+        if (signals.bulkInquiryOnly) reply3 += `Since your quantity is large, please advise detailed specs so we can provide the most competitive offer. `;
+        else reply3 += `Please find our e-catalog attached for reference. `;
+        reply3 += `If you have any specific needs, just let us know.\n\nRegards,\nSales Support`;
+        
+        if (source.includes("LinkedIn")) reply2 += " (We noticed your professional background on LinkedIn and believe we can create great synergy.)";
+        if (source.includes("展会")) reply1 += " It was great meeting you at the exhibition! ";
+        
+        // 为每个回复添加附件引用（如果有附件）
+        if (fileNames.length) {
+            reply1 += attachRef;
+            reply2 += attachRef;
+            reply3 += attachRef;
+        }
+        
+        const replies = [
+            { title: "📌 专业标准版", content: reply1 },
+            { title: "✨ 深度引导版", content: reply2 },
+            { title: "⚡ 快速响应版", content: reply3 }
+        ];
+        
+        // 跟进建议（同之前逻辑，略作保留）
+        let followSteps = [];
+        if (intentScore >= 70) {
+            followSteps.push("🎯 24小时内电话/微信/WhatsApp跟进，建立快速连接");
+            followSteps.push("📎 发送定制化报价单+公司资质/成功案例，强调差异化价值");
+            followSteps.push("📅 3天内安排demo/样品或线上会议，锁定意向转化节点");
+            followSteps.push("⭐ 标记为A类重点客户，设置CRM提醒持续跟进");
+        } else if (intentScore >= 45) {
+            followSteps.push("📧 2天内发送标准回复+产品目录，附上2-3个热门型号");
+            followSteps.push("🔍 提出2个开放性问题（应用场景/预算）筛选真实兴趣");
+            followSteps.push("⏲️ 若5日内无回复，发送温和跟进邮件，测试反应");
+            followSteps.push("📊 打标B类潜力客户，定期分享行业资讯保持温度");
+        } else {
+            followSteps.push("📨 一次性标准回复邮件或模板消息，不额外投入时间");
+            followSteps.push("⏭️ 若对方未回复，直接进入静默池，不再多次跟进");
+            followSteps.push("🧹 批量维护，仅记录基础信息，聚焦更高意向线索");
+            followSteps.push("✅ 严格避免多轮纠缠，将时间花费在高价值转化上");
+        }
+        if (signals.sampleRequest) followSteps.push("🧪 样品政策主动说明（免费/付费，运费承担方式），加速信任建立");
+        if (signals.capacityDelivery) followSteps.push("🏭 准备工厂实拍/产线视频或证书，强化实力背书");
+        if (signals.bulkInquiryOnly) followSteps.push("⚠️ 套价风险提示：回复中要求对方提供具体规格后再报价，避免陷入比价陷阱");
+        
+        let followHtml = `<div class="follow-text"><strong>📌 客户潜力评分 (${intentScore}分)：</strong> ${intentScore>=70 ? '深度攻坚' : (intentScore>=45 ? '温和培育' : '快速甄别')} 策略</div>`;
+        followHtml += `<ul class="advice-list">`;
+        followSteps.forEach(step => { followHtml += `<li><span>✅</span> ${step}</li>`; });
+        followHtml += `</ul>`;
+        if (intentScore < 40) followHtml += `<div style="margin-top:12px; background:#faf3e8; padding:8px 12px; border-radius:20px; font-size:0.8rem;"><span>🍃 低意向提醒：</span> 使用自动化模板回复即可，避免人工深度跟进，符合“不在无结果客户上浪费时间”原则。</div>`;
+        else if (intentScore >= 70) followHtml += `<div style="margin-top:12px; background:#e4f3ef; padding:8px 12px; border-radius:20px; font-size:0.8rem;"><span>🏆 高意向商机：</span> 立刻行动，不错过任何成交机会，建议销售主管直接介入。</div>`;
+        if (signals.bulkInquiryOnly) followHtml += `<div style="margin-top:12px; background:#ffe6e2; padding:8px 12px; border-radius:20px; font-size:0.8rem;"><span>⚠️ 套价风险预警：</span> 客户仅询大批量价格而无深度需求，建议回复时索要规格/应用场景，避免资源浪费。</div>`;
+        
+        let analysisHtml = `
+            <div class="score-section">
+                <div style="display:flex; justify-content:space-between;"><strong>客户意向评分</strong> <span>${intentScore} / 100</span></div>
+                <div class="score-bar"><div class="score-fill" style="width: ${intentScore}%;"></div></div>
+                <div style="margin-top: 6px;"><span class="badge">${intentLevel}</span></div>
+            </div>
+            <div class="insight-text">📋 ${summary}</div>
+            <div class="key-points">
+                <strong>🔑 关键信号 / 需求：</strong><br>
+                ${keyNeeds.map(n => `• ${n}`).join('<br>')}
+                <div style="margin-top:8px;"><strong>🏷️ 来源洞察：</strong> ${source} 渠道客户，${source.includes("展会")?'线下见面信赖度高':(source.includes("推荐")?'信任背书强':(source.includes("LinkedIn")?'专业人设需重视':'常规线上获客'))}。</div>
+                ${fileNames.length ? `<div style="margin-top:8px;"><strong>📎 已上传附件：</strong> ${fileNames.join('、')}</div>` : ''}
+            </div>
+            <div class="insight-text"><strong>💎 潜在价值评估：</strong><br>${potentialValue}</div>
+        `;
+        
+        return { intentScore, intentLevel, analysisHtml, replies, followHtml, keyNeeds };
+    }
+    
+    function renderAnalysis(data) {
+        if (!data) {
+            document.getElementById('analysisContent').innerHTML = `<div class="empty-placeholder">⚠️ 请粘贴有效询盘内容后分析</div>`;
+            document.getElementById('repliesList').innerHTML = `<div class="empty-placeholder">无有效内容，无法生成回复</div>`;
+            document.getElementById('followUpContent').innerHTML = `<div class="empty-placeholder">等待有效询盘输入</div>`;
+            document.getElementById('intentBadge').innerText = "无内容";
+            return;
+        }
+        document.getElementById('analysisContent').innerHTML = data.analysisHtml;
+        document.getElementById('intentBadge').innerHTML = data.intentScore >=70 ? "🔥 高意向" : (data.intentScore>=45 ? "📌 中意向" : "🍃 低意向");
+        
+        let repliesHtml = "";
+        data.replies.forEach((reply, idx) => {
+            repliesHtml += `
+                <div class="reply-item">
+                    <div style="font-weight:500; margin-bottom:8px; display:flex; justify-content:space-between;">
+                        <span>${reply.title}</span>
+                        <span class="badge">推荐度 ${idx===0?'⭐️⭐️⭐️':(idx===1?'⭐️⭐️⭐️⭐️':'⭐️⭐️')}</span>
+                    </div>
+                    <div class="reply-content">${escapeHtml(reply.content)}</div>
+                    <div class="reply-actions">
+                        <button class="copy-btn" data-copy-text="${escapeHtml(reply.content).replace(/"/g, '&quot;')}">📋 复制回复</button>
+                        <button class="attach-btn" data-reply-content="${escapeHtml(reply.content).replace(/"/g, '&quot;')}">📎 附带文件</button>
+                    </div>
+                </div>
+            `;
+        });
+        document.getElementById('repliesList').innerHTML = repliesHtml;
+        
+        // 绑定复制按钮
+        document.querySelectorAll('.copy-btn').forEach(btn => {
+            btn.removeEventListener('click', copyHandler);
+            btn.addEventListener('click', copyHandler);
+        });
+        // 绑定附带文件按钮
+        document.querySelectorAll('.attach-btn').forEach(btn => {
+            btn.removeEventListener('click', attachHandler);
+            btn.addEventListener('click', attachHandler);
+        });
+        document.getElementById('followUpContent').innerHTML = data.followHtml;
+    }
+    
+    function copyHandler(e) {
+        let rawText = this.getAttribute('data-copy-text');
+        if (!rawText) {
+            const contentDiv = this.closest('.reply-item')?.querySelector('.reply-content');
+            if (contentDiv) rawText = contentDiv.innerText;
+            else rawText = "";
+        }
+        let decoded = rawText.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+        navigator.clipboard.writeText(decoded).then(() => showToast("✅ 回复已复制，可直接粘贴发送")).catch(() => showToast("❌ 复制失败"));
+    }
+    
+    function attachHandler(e) {
+        let rawText = this.getAttribute('data-reply-content');
+        if (!rawText) {
+            const contentDiv = this.closest('.reply-item')?.querySelector('.reply-content');
+            if (contentDiv) rawText = contentDiv.innerText;
+            else rawText = "";
+        }
+        let decoded = rawText.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+        // 检查是否已包含附件说明，如果没有但确实有附件，则追加提示
+        const fileNames = getAttachedFileNames();
+        let finalText = decoded;
+        if (fileNames.length > 0 && !decoded.includes('附件：') && !decoded.includes('附件中提供了')) {
+            finalText += `\n\n附件：${fileNames.join('、')}，请查收。`;
+        }
+        navigator.clipboard.writeText(finalText).then(() => {
+            if (fileNames.length) showToast(`✅ 已复制回复 + 附件说明（请手动添加附件文件）`);
+            else showToast(`✅ 已复制回复（无附件）`);
+        }).catch(() => showToast("❌ 复制失败"));
+    }
+    
+    function escapeHtml(str) {
+        if (!str) return "";
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    let toastTimeout;
+    function showToast(msg) {
+        const toast = document.getElementById('toastMsg');
+        toast.innerText = msg;
+        toast.style.opacity = '1';
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toast.style.opacity = '0', 2000);
+    }
+    
+    function performAnalysis() {
+        const source = document.getElementById('inquirySource').value;
+        let inquiryText = document.getElementById('inquiryText').value;
+        if (!inquiryText || inquiryText.trim() === "") {
+            showToast("请先粘贴客户询盘原文");
+            document.getElementById('analysisContent').innerHTML = `<div class="empty-placeholder">❓ 暂无效内容，请粘贴询盘原文</div>`;
+            document.getElementById('repliesList').innerHTML = `<div class="empty-placeholder">等待询盘文本分析</div>`;
+            document.getElementById('followUpContent').innerHTML = `<div class="empty-placeholder">请粘贴有效询盘后重新分析</div>`;
+            document.getElementById('intentBadge').innerText = "待输入";
+            return;
+        }
+        const analysisResult = aigcAnalyzeInquiry(inquiryText, source);
+        if (!analysisResult) { showToast("分析失败，请重试"); return; }
+        renderAnalysis(analysisResult);
+    }
+    
+    window.addEventListener('DOMContentLoaded', () => {
+        const demoText = "Hi, I'm interested in your LED display screens. Could you send me specifications and MOQ? Also we need 5000 units for a project, please advise lead time and factory capacity.";
+        document.getElementById('inquiryText').value = demoText;
+        performAnalysis();
+        document.getElementById('analyzeBtn').addEventListener('click', performAnalysis);
+    });
+</script>
+</body>
+</html>
